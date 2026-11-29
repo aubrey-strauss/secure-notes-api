@@ -1,6 +1,6 @@
 const { Schema, model } = require("mongoose");
 
-// This is the model you will be modifying
+// model to be modified
 const noteSchema = new Schema({
   title: {
     type: String,
@@ -14,6 +14,12 @@ const noteSchema = new Schema({
   createdAt: {
     type: Date,
     default: Date.now,
+  },
+  // the user who owns this note
+  user: {
+    type: Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
   },
 });
 
