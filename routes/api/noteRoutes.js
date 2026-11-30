@@ -56,18 +56,28 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-// DELETE /api/notes/:id - Delete a note
+// DELETE /api/notes/:id - Delete a note (owner only)
 router.delete("/:id", async (req, res) => {
   try {
-    // This needs an authorization check
-    const note = await Note.findByIdAndDelete(req.params.id);
+    // find note first to check who owns it
+    const note = await Note.findById(req.params.id);
+
     if (!note) {
       return res.status(404).json({ message: "No note found with this id!" });
     }
+
+    // stop anyone who isn't the owner
+    if (note.user.toString() !== req.user._id) {
+      return res
+        .status(403)
+        .json({ message: "User is not authorized to delete this note." });
+    }
+
+    await Note.findByIdAndDelete(req.params.id);
     res.json({ message: "Note deleted!" });
   } catch (err) {
+    console.log(err); // print the real error in the terminal
     res.status(500).json(err);
   }
 });
-
 module.exports = router;
