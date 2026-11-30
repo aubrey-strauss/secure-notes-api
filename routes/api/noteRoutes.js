@@ -35,14 +35,24 @@ router.post("/", async (req, res) => {
 router.put("/:id", async (req, res) => {
   try {
     // This needs an authorization check
-    const note = await Note.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-    });
+    const note = await Note.findById(req.params.id); //looks at the note without changing it. The old code updated first and asked questions later,
+
     if (!note) {
       return res.status(404).json({ message: "No note found with this id!" });
     }
-    res.json(note);
+    // stop anyone who isn't the owner
+    if (note.user.toString() !== req.user._id) {
+      // ownership check
+      return res
+        .status(403)
+        .json({ message: "User is not authorized to update this note." });
+    }
+    const updateNote = await Note.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+    });
+    res.json(updatedNote);
   } catch (err) {
+    console.log(err); // print the real error in the Terminal
     res.status(500).json(err);
   }
 });
