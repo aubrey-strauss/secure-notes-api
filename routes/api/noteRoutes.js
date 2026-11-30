@@ -5,13 +5,11 @@ const { authMiddleware } = require("../../utils/auth");
 // Apply authMiddleware to all routes in this file
 router.use(authMiddleware);
 
-// GET /api/notes - Get all notes for the logged-in user
-// THIS IS THE ROUTE THAT CURRENTLY HAS THE FLAW
+// GET /api/notes - Get all notes for logged-in user
 router.get("/", async (req, res) => {
-  // This currently finds all notes in the database.
-  // It should only find notes owned by the logged in user.
   try {
-    const notes = await Note.find({ user: req.user._id }); // only notes this user owns    res.json(notes);
+    const notes = await Note.find({ user: req.user._id }); // only notes this user owns
+    res.json(notes);
   } catch (err) {
     res.status(500).json(err);
   }
