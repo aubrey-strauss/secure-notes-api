@@ -11,8 +11,7 @@ router.get("/", async (req, res) => {
   // This currently finds all notes in the database.
   // It should only find notes owned by the logged in user.
   try {
-    const notes = await Note.find({});
-    res.json(notes);
+    const notes = await Note.find({ user: req.user._id }); // only notes this user owns    res.json(notes);
   } catch (err) {
     res.status(500).json(err);
   }
@@ -47,7 +46,7 @@ router.put("/:id", async (req, res) => {
         .status(403)
         .json({ message: "User is not authorized to update this note." });
     }
-    const updateNote = await Note.findByIdAndUpdate(req.params.id, req.body, {
+    const updatedNote = await Note.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
     });
     res.json(updatedNote);
